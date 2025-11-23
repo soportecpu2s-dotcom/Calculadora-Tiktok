@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora TikTok Shop — AstroLuz & Copilot</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #f0f0f0;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #00ffcc;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      background-color: #1e1e1e;
+      color: #f0f0f0;
+      border: 1px solid #444;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #00ffcc;
+      border: none;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .result-box {
+      margin-top: 30px;
+      padding: 15px;
+      border: 2px solid #00ffcc;
+      background-color: #1e1e1e;
+      transition: all 0.3s ease-in-out;
+    }
+    .highlight {
+      background-color: #004d40;
+      border-color: #00ffcc;
+      animation: glow 2s infinite alternate, fadeIn 1s ease-in;
+    }
+    @keyframes glow {
+      from { box-shadow: 0 0 5px #00ffcc; }
+      to { box-shadow: 0 0 20px #00ffcc; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      background-color: #1e1e1e;
+    }
+    th, td {
+      border: 1px solid #444;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #00ffcc;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>Calculadora TikTok Shop — AstroLuz & Copilot</h1>
+
+  <label>Costo del producto</label>
+  <input type="number" id="costoProducto">
+
+  <label>Costo de embalaje</label>
+  <input type="number" id="costoEmbalaje">
+
+  <label>Precio de venta</label>
+  <input type="number" id="precioVenta">
+
+  <label>Comisión por venta (%)</label>
+  <input type="number" id="comisionVenta" value="11">
+
+  <label>IVA sobre comisión (%)</label>
+  <input type="number" id="iva" value="16">
+
+  <label>ISR sobre comisión (%)</label>
+  <input type="number" id="isr" value="10">
+
+  <label>Comisión fija TikTok</label>
+  <input type="number" id="comisionServicio" value="18">
+
+  <label>Tarifa de envío</label>
+  <select id="envio">
+    <option value="59">59 (0–3 kg)</option>
+    <option value="69">69 (3–5 kg)</option>
+    <option value="109">109 (5–10 kg)</option>
+    <option value="139">139 (10–15 kg)</option>
+    <option value="169">169 (15–20 kg)</option>
+    <option value="239">239 (20–30 kg)</option>
+    <option value="153.54">153.54 (DHL Express)</option>
+  </select>
+
+  <label><input type="checkbox" id="envioCubierto"> Envío cubierto por TikTok</label>
+
+  <label>Descuento por campaña (%)</label>
+  <input type="number" id="descuentoCampaña" value="10">
+
+  <button id="btnCalcular">Calcular</button>
+
+  <div id="resultados"></div>
+  <div id="desglose"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("btnCalcular").addEventListener("click", calcular);
+    });
+
+    function calcular() {
+      const costoProducto = parseFloat(document.getElementById("costoProducto").value) || 0;
+      const costoEmbalaje = parseFloat(document.getElementById("costoEmbalaje").value) || 0;
+      const precioVenta = parseFloat(document.getElementById("precioVenta").value) || 0;
+      const comisionVentaPct = parseFloat(document.getElementById("comisionVenta").value) || 0;
+      const ivaPct = parseFloat(document.getElementById("iva").value) || 0;
+      const isrPct = parseFloat(document.getElementById("isr").value) || 0;
+      const comisionServicio = parseFloat(document.getElementById("comisionServicio").value) || 0;
+      const envio = parseFloat(document.getElementById("envio").value) || 0;
+      const envioCubierto = document.getElementById("envioCubierto").checked;
+      const descuentoCampaña = parseFloat(document.getElementById("descuentoCampaña").value) || 0;
+
+      const escenarios = [
+        { nombre: "Campaña 10%", descuento: 10 },
+        { nombre: "Campaña 15%", descuento: 15 },
+        { nombre: "Precio original", descuento: descuentoCampaña }
+      ];
+
+      let mejoresGanancia = -Infinity;
+      escenarios.forEach(esc => {
+        const precioFinal = precioVenta * (1 - esc.descuento / 100);
+        const comisionVenta = precioFinal * (comisionVentaPct / 100);
+        const iva = comisionVenta * (ivaPct / 100);
+        const isr = comisionVenta * (isrPct / 100);
+        const envioReal = envioCubierto ? 0 : envio;
+        const costoTotal = costoProducto + costoEmbalaje + envioReal + comisionVenta + iva + isr + comisionServicio;
+        const ganancia = precioFinal - costoTotal;
+        if (ganancia > mejoresGanancia) mejoresGanancia = ganancia;
+      });
+
+      let html = "";
+      escenarios.forEach(esc => {
+        const precioFinal = precioVenta * (1 - esc.descuento / 100);
+        const comisionVenta = precioFinal * (comisionVentaPct / 100);
+        const iva = comisionVenta * (ivaPct / 100);
+        const isr = comisionVenta * (isrPct / 100);
+        const envioReal = envioCubierto ? 0 : envio;
+        const costoTotal = costoProducto + costoEmbalaje + envioReal + comisionVenta + iva + isr + comisionServicio;
+        const ganancia = precioFinal - costoTotal;
+        const gananciaPct = costoTotal > 0 ? (ganancia / costoTotal) * 100 : 0;
+        const clase = (ganancia === mejoresGanancia && ganancia !== -Infinity) ? "result-box highlight" : "result-box";
+        html += `<div class="${clase}">
+          <h3>${esc.nombre}</h3>
+          <p>Precio final: $${precioFinal.toFixed(2)}</p>
+          <p>Comisión venta: $${comisionVenta.toFixed(2)}</p>
+          <p>IVA: $${iva.toFixed(2)}</p>
+          <p>ISR: $${isr.toFixed(2)}</p>
+          <p>Comisión servicio TikTok: $${comisionServicio.toFixed(2)}</p>
+          <p>Envío: $${envioReal.toFixed(2)}</p>
+          <p>Costo total: $${costoTotal.toFixed(2)}</p>
+          <p class="ganancia-neta">Ganancia: $${ganancia.toFixed(2)}</p>
+          <p>Margen: ${gananciaPct.toFixed(2)}%</p>
+        </div>`;
+      });
+
+      document.getElementById("resultados").innerHTML = html;
+
+      // Desglose final (usando escenario original)
+      const precioFinal = precioVenta * (1 - descuentoCampaña / 100);
+      const comisionVenta = precioFinal * (comisionVentaPct / 100);
+      const iva = comisionVenta * (ivaPct / 100);
+      const isr = comisionVenta * (isrPct / 100);
+      const envioReal = envioCubierto ? 0 : envio;
+      const costoTotal = costoProducto + costoEmbalaje + envioReal + comisionVenta + iva + isr + comisionServicio;
+      const ganancia = precioFinal - costoTotal;
+
+      const desgloseHTML = `
+        <h2>Desglose final</h2>
